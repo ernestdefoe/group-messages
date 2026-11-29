@@ -92,7 +92,9 @@ class GroupFields
             $original = clone $field;
 
             return $field->get(function (Dialog $dialog, Context $context) use ($original) {
-                // Before Flarum 2.1 core can't title a group at all.
+                // Before Flarum 2.1 core can't title a group at all. On 2.1 Dialog::isGroup() always exists,
+                // which PHPStan sees as always true; the feature-detect stays for 2.0.
+                // @phpstan-ignore function.alreadyNarrowedType
                 if ($this->manager->isManaged($dialog) || ($dialog->type === 'group' && ! method_exists($dialog, 'isGroup'))) {
                     return $this->detail($dialog)?->title
                         ?: $this->translator->trans('ernestdefoe-group-messages.forum.dialog.group_fallback_title');
