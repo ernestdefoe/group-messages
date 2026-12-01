@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Api;
+namespace ErnestDefoe\GroupMessages\Api;
 
-use Ernestdefoe\GroupMessages\GroupDialog;
-use Ernestdefoe\GroupMessages\GroupDialogManager;
+use ErnestDefoe\GroupMessages\GroupDialog;
+use ErnestDefoe\GroupMessages\GroupDialogManager;
 use Flarum\Api\Context;
 use Flarum\Api\Schema;
 use Flarum\Locale\TranslatorInterface;

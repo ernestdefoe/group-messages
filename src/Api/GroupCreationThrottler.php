@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Api;
+namespace ErnestDefoe\GroupMessages\Api;
 
 use Carbon\Carbon;
 use Flarum\Http\RequestUtil;

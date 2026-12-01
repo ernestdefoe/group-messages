@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Listener;
+namespace ErnestDefoe\GroupMessages\Listener;
 
-use Ernestdefoe\GroupMessages\GroupDialogManager;
+use ErnestDefoe\GroupMessages\GroupDialogManager;
 use Flarum\Messages\Dialog\Event\UserLeft;
 
 /**

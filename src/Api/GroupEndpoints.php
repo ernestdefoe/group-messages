@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Api;
+namespace ErnestDefoe\GroupMessages\Api;
 
-use Ernestdefoe\GroupMessages\GroupDialogManager;
+use ErnestDefoe\GroupMessages\GroupDialogManager;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Messages\Command\LeaveDialog;

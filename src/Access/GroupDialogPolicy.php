@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Access;
+namespace ErnestDefoe\GroupMessages\Access;
 
-use Ernestdefoe\GroupMessages\GroupDialogManager;
+use ErnestDefoe\GroupMessages\GroupDialogManager;
 use Flarum\Messages\Dialog;
 use Flarum\User\Access\AbstractPolicy;
 use Flarum\User\User;

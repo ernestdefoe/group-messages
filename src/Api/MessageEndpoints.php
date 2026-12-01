@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Api;
+namespace ErnestDefoe\GroupMessages\Api;
 
 use Carbon\Carbon;
-use Ernestdefoe\GroupMessages\DialogMessageReaction;
+use ErnestDefoe\GroupMessages\DialogMessageReaction;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Messages\DialogMessage;

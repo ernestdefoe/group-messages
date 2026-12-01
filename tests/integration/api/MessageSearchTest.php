@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Tests\integration\api;
+namespace ErnestDefoe\GroupMessages\Tests\integration\api;
 
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;

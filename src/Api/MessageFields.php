@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Api;
+namespace ErnestDefoe\GroupMessages\Api;
 
-use Ernestdefoe\GroupMessages\DialogMessageReply;
+use ErnestDefoe\GroupMessages\DialogMessageReply;
 use Flarum\Api\Context;
 use Flarum\Api\Schema;
 use Flarum\Messages\DialogMessage;

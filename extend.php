@@ -1,15 +1,15 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages;
+namespace ErnestDefoe\GroupMessages;
 
-use Ernestdefoe\GroupMessages\Access\GroupDialogPolicy;
-use Ernestdefoe\GroupMessages\Api\GroupCreationThrottler;
-use Ernestdefoe\GroupMessages\Api\GroupEndpoints;
-use Ernestdefoe\GroupMessages\Api\GroupFields;
-use Ernestdefoe\GroupMessages\Api\MessageEndpoints;
-use Ernestdefoe\GroupMessages\Api\MessageFields;
-use Ernestdefoe\GroupMessages\Listener\HandOverWhenUserLeft;
-use Ernestdefoe\GroupMessages\Search\DialogFulltextFilter;
+use ErnestDefoe\GroupMessages\Access\GroupDialogPolicy;
+use ErnestDefoe\GroupMessages\Api\GroupCreationThrottler;
+use ErnestDefoe\GroupMessages\Api\GroupEndpoints;
+use ErnestDefoe\GroupMessages\Api\GroupFields;
+use ErnestDefoe\GroupMessages\Api\MessageEndpoints;
+use ErnestDefoe\GroupMessages\Api\MessageFields;
+use ErnestDefoe\GroupMessages\Listener\HandOverWhenUserLeft;
+use ErnestDefoe\GroupMessages\Search\DialogFulltextFilter;
 use Flarum\Extend;
 use Flarum\Messages\Access\MessagingPermission;
 use Flarum\Messages\Api\Resource\DialogMessageResource;

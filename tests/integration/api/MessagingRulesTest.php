@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Tests\integration\api;
+namespace ErnestDefoe\GroupMessages\Tests\integration\api;
 
 use Carbon\Carbon;
-use Ernestdefoe\GroupMessages\Tests\integration\GroupMessagesTestCase;
+use ErnestDefoe\GroupMessages\Tests\integration\GroupMessagesTestCase;
 use Flarum\Messages\Access\MessagingPermission;
 use Flarum\Messages\DialogMessageThrottler;
 use PHPUnit\Framework\Attributes\Test;

@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Tests\integration\api;
+namespace ErnestDefoe\GroupMessages\Tests\integration\api;
 
-use Ernestdefoe\GroupMessages\Tests\integration\GroupMessagesTestCase;
+use ErnestDefoe\GroupMessages\Tests\integration\GroupMessagesTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
 /** Creating a group, what it serializes, and who may manage it. */

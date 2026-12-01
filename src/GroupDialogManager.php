@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages;
+namespace ErnestDefoe\GroupMessages;
 
 use Carbon\Carbon;
 use Flarum\Foundation\ValidationException;

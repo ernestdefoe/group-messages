@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages;
+namespace ErnestDefoe\GroupMessages;
 
 use Flarum\Database\AbstractModel;
 use Flarum\Messages\Dialog;

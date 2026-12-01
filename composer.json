@@ -25,12 +25,13 @@
   "prefer-stable": true,
   "autoload": {
     "psr-4": {
-      "Ernestdefoe\\GroupMessages\\": "src/"
-    }
+      "ErnestDefoe\\GroupMessages\\": "src/"
+    },
+        "files": ["compat.php"]
   },
   "autoload-dev": {
     "psr-4": {
-      "Ernestdefoe\\GroupMessages\\Tests\\": "tests/"
+      "ErnestDefoe\\GroupMessages\\Tests\\": "tests/"
     }
   },
   "extra": {

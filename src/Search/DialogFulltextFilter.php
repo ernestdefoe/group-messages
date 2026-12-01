@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\GroupMessages\Search;
+namespace ErnestDefoe\GroupMessages\Search;
 
 use Flarum\Search\AbstractFulltextFilter;
 use Flarum\Search\Database\DatabaseSearchState;
