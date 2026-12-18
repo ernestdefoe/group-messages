@@ -75,8 +75,9 @@ abstract class GroupMessagesTestCase extends TestCase
         return [$response->getStatusCode(), json_decode((string) $response->getBody(), true)];
     }
 
+    /** Members still in it: flarum/messages 2.1 keeps a leaver's row, with left_at set. */
     protected function participants(int $dialog): array
     {
-        return $this->database()->table('dialog_user')->where('dialog_id', $dialog)->orderBy('user_id')->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+        return $this->database()->table('dialog_user')->where('dialog_id', $dialog)->whereNull('left_at')->orderBy('user_id')->pluck('user_id')->map(fn ($id) => (int) $id)->all();
     }
 }
