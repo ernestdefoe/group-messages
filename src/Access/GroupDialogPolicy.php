@@ -59,7 +59,7 @@ class GroupDialogPolicy extends AbstractPolicy
      * Flarum 2.1's own add and remove members (the hero's "Add people"): in a
      * group we manage, only its owner and moderators, as in Manage. Forced,
      * because core's policy allows anyone with the permission; abstains for
-     * managers, direct conversations and core's own groups. On 2.0 nothing asks.
+     * managers, direct conversations and core's own groups.
      */
     public function addMembers(User $actor, Dialog $dialog): ?string
     {

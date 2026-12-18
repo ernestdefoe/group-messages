@@ -68,10 +68,6 @@ class CoreGroupsTest extends GroupMessagesTestCase
     #[Test]
     public function only_the_owner_and_moderators_add_or_remove_people_in_ours_through_core()
     {
-        if (! method_exists(Dialog::class, 'isGroup')) {
-            $this->markTestSkipped('Flarum 2.0 has no add or remove members of its own.');
-        }
-
         $add = fn (int $dialog, int $actor) => $this->send($this->request('POST', "/api/dialogs/$dialog/add-members", [
             'authenticatedAs' => $actor,
             'json' => ['data' => ['attributes' => ['users' => [['id' => '5']]]]],

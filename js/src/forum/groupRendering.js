@@ -11,7 +11,7 @@ import highlight from 'flarum/common/helpers/highlight';
 import GroupManageModal from './components/GroupManageModal';
 import GroupReactions from './components/GroupReactions';
 
-// flarum/messages' DialogListItem, DialogSection and MessageStream live in an
+// flarum/messages' DialogListItem, MessagesPageHero and MessageStream live in an
 // async chunk (only DialogsDropdown is in the main bundle), so they're
 // undefined at initializer time. reg.onLoad fires the handler immediately if
 // the module is already registered, otherwise when its chunk loads — the
@@ -99,55 +99,9 @@ export default function applyGroupRendering() {
     });
   });
 
-  // ----- Conversation header: group icon, name, participant count; plus a
-  // "Group settings" item in the "…" control menu.
-  // Flarum 2.0 to 2.1.0-beta.3: DialogSection draws the header and its menu.
-  // From 2.1.0-beta.4 it holds only the stream, and MessagesPageHero heads the
-  // conversation instead (below), so there is nothing here to change.
-  reg.onLoad('flarum-messages', 'forum/components/DialogSection', (DialogSection) => {
-    if (typeof DialogSection.prototype.actionItems !== 'function') return;
-
-    override(DialogSection.prototype, 'view', function (original) {
-      const dialog = this.attrs.dialog;
-      if (!isManagedGroup(dialog)) return original();
-
-      // MessageStream is in the same chunk as DialogSection, so it's loaded by
-      // the time this renders — fetch it lazily rather than import it at init.
-      const MessageStream = reg.get('flarum-messages', 'forum/components/MessageStream');
-      const count = dialog.attribute('participantCount') || (dialog.users() || []).filter(Boolean).length;
-
-      return (
-        <div className="DialogSection">
-          <div className="DialogSection-header DialogSection-header--group">
-            {groupIcon(dialog)}
-            <div className="DialogSection-header-info">
-              <h2 className="DialogSection-header-info-title">{dialog.title()}</h2>
-              <div className="DialogSection-header-info-helperText">
-                {app.translator.trans('ernestdefoe-group-messages.forum.dialog.participant_count', { count })}
-              </div>
-            </div>
-            <div className="DialogSection-header-actions">{this.actionItems().toArray()}</div>
-          </div>
-          {/* `near` opens a permalink on its message in flarum/messages 2.0; rc.8 reads the route itself. */}
-          {MessageStream && <MessageStream dialog={dialog} state={this.messages} near={this.near} />}
-        </div>
-      );
-    });
-
-    extend(DialogSection.prototype, 'controlItems', function (items) {
-      const dialog = this.attrs.dialog;
-      if (!isManagedGroup(dialog)) return;
-
-      addManageGroup(items, dialog);
-    });
-  });
-
-  // ----- Flarum 2.1.0-beta.4 and later: the page's hero heads the open
-  // conversation, so the group icon and "Group settings" go there.
+  // ----- The open conversation: the page's hero heads it (flarum/messages
+  // 2.1.0-beta.4+), so the group icon and "Group settings" go there.
   reg.onLoad('flarum-messages', 'forum/components/MessagesPageHero', (MessagesPageHero) => {
-    // 2.0's hero is only the page title, with neither method.
-    if (typeof MessagesPageHero.prototype.controlItems !== 'function') return;
-
     override(MessagesPageHero.prototype, 'avatar', function (original, ...args) {
       const dialog = this.attrs.dialog;
       return dialog && isManagedGroup(dialog) ? groupIcon(dialog) : original(...args);
