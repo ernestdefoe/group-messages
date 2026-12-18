@@ -66,6 +66,30 @@ class CoreGroupsTest extends GroupMessagesTestCase
     }
 
     #[Test]
+    public function only_the_owner_and_moderators_add_or_remove_people_in_ours_through_core()
+    {
+        if (! method_exists(Dialog::class, 'isGroup')) {
+            $this->markTestSkipped('Flarum 2.0 has no add or remove members of its own.');
+        }
+
+        $add = fn (int $dialog, int $actor) => $this->send($this->request('POST', "/api/dialogs/$dialog/add-members", [
+            'authenticatedAs' => $actor,
+            'json' => ['data' => ['attributes' => ['users' => [['id' => '5']]]]],
+        ])->withAttribute('bypassThrottling', true))->getStatusCode();
+
+        // Ours: a member (4) is shown neither, and core's endpoints refuse them.
+        $this->assertFalse($this->attributes(1, 4)['canAddMembers']);
+        $this->assertFalse($this->attributes(1, 4)['canRemoveMembers'] ?? false);
+        $this->assertSame(403, $add(1, 4));
+        $this->assertSame([2, 3, 4], $this->participants(1));
+
+        // Core's own group is core's to decide: the same member may bring someone in there.
+        $this->assertTrue($this->attributes(3, 4)['canAddMembers']);
+        $this->assertSame(200, $add(3, 4));
+        $this->assertSame([2, 3, 4, 5], $this->participants(3));
+    }
+
+    #[Test]
     public function core_names_only_core_groups()
     {
         if (! method_exists(Dialog::class, 'isGroup')) {

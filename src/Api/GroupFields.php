@@ -153,6 +153,17 @@ class GroupFields
         };
     }
 
+    /** Flarum 2.1's `canAddMembers` / `canRemoveMembers`: in a group we manage, its owner and moderators only (GroupDialogPolicy). */
+    public function canManageMembersMutator(): callable
+    {
+        return function (Schema\Boolean $field) {
+            $original = clone $field;
+
+            return $field->get(fn (Dialog $dialog, Context $context) => (! $this->manager->isManaged($dialog) || $this->manager->isManager($dialog, $context->getActor()))
+                && $original->getValue($context));
+        };
+    }
+
     protected function detail(Dialog $dialog): ?GroupDialog
     {
         if ($dialog->type !== 'group') {

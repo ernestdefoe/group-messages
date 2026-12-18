@@ -88,6 +88,9 @@ return [
         // Flarum 2.1's group names: only on groups core runs, not ours.
         ->field('name', fn ($field) => $once(GroupFields::class)->nameMutator()($field))
         ->field('canRename', fn ($field) => $once(GroupFields::class)->canRenameMutator()($field))
+        // Flarum 2.1's "Add people" and member removal: owner and moderators only in ours.
+        ->field('canAddMembers', fn ($field) => $once(GroupFields::class)->canManageMembersMutator()($field))
+        ->field('canRemoveMembers', fn ($field) => $once(GroupFields::class)->canManageMembersMutator()($field))
         ->endpoint(['index', 'show'], fn ($endpoint) => $endpoint
             ->eagerLoad(['groupDetail', 'moderators', 'users', 'readStates'])
             // Each conversation's latest message carries its reactions and reply.
