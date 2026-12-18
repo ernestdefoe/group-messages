@@ -35,6 +35,22 @@ export function isManagedGroup(dialog) {
   return dialog.type() === 'group' && dialog.attribute('isManagedGroup') !== false;
 }
 
+/**
+ * "Group settings" in a managed group's menu. Flarum 2.1 lets anyone who can
+ * write rename a group; in ours the owner and moderators do, from Manage.
+ */
+function addManageGroup(items, dialog) {
+  if (items.has('rename')) items.remove('rename');
+
+  items.add(
+    'manageGroup',
+    <Button icon="fas fa-users-cog" onclick={() => app.modal.show(GroupManageModal, { dialog })}>
+      {app.translator.trans('ernestdefoe-group-messages.forum.manage.title')}
+    </Button>,
+    50
+  );
+}
+
 export default function applyGroupRendering() {
   // ----- Dialog list item: group icon + group name instead of a recipient.
   reg.onLoad('flarum-messages', 'forum/components/DialogListItem', (DialogListItem) => {
@@ -85,7 +101,12 @@ export default function applyGroupRendering() {
 
   // ----- Conversation header: group icon, name, participant count; plus a
   // "Group settings" item in the "…" control menu.
+  // Flarum 2.0 to 2.1.0-beta.3: DialogSection draws the header and its menu.
+  // From 2.1.0-beta.4 it holds only the stream, and MessagesPageHero heads the
+  // conversation instead (below), so there is nothing here to change.
   reg.onLoad('flarum-messages', 'forum/components/DialogSection', (DialogSection) => {
+    if (typeof DialogSection.prototype.actionItems !== 'function') return;
+
     override(DialogSection.prototype, 'view', function (original) {
       const dialog = this.attrs.dialog;
       if (!isManagedGroup(dialog)) return original();
@@ -117,17 +138,24 @@ export default function applyGroupRendering() {
       const dialog = this.attrs.dialog;
       if (!isManagedGroup(dialog)) return;
 
-      // Flarum 2.1 lets anyone who can write rename a group; in ours the
-      // owner and moderators do, from Manage.
-      if (items.has('rename')) items.remove('rename');
+      addManageGroup(items, dialog);
+    });
+  });
 
-      items.add(
-        'manageGroup',
-        <Button icon="fas fa-users-cog" onclick={() => app.modal.show(GroupManageModal, { dialog })}>
-          {app.translator.trans('ernestdefoe-group-messages.forum.manage.title')}
-        </Button>,
-        50
-      );
+  // ----- Flarum 2.1.0-beta.4 and later: the page's hero heads the open
+  // conversation, so the group icon and "Group settings" go there.
+  reg.onLoad('flarum-messages', 'forum/components/MessagesPageHero', (MessagesPageHero) => {
+    // 2.0's hero is only the page title, with neither method.
+    if (typeof MessagesPageHero.prototype.controlItems !== 'function') return;
+
+    override(MessagesPageHero.prototype, 'avatar', function (original, ...args) {
+      const dialog = this.attrs.dialog;
+      return dialog && isManagedGroup(dialog) ? groupIcon(dialog) : original(...args);
+    });
+
+    extend(MessagesPageHero.prototype, 'controlItems', function (items) {
+      const dialog = this.attrs.dialog;
+      if (dialog && isManagedGroup(dialog)) addManageGroup(items, dialog);
     });
   });
 

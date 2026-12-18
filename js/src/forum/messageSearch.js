@@ -249,30 +249,38 @@ export default function applyMessageSearch() {
     });
   });
 
+  // The conversation's menu: DialogSection's up to Flarum 2.1.0-beta.3, the
+  // page hero's from beta.4 (DialogSection no longer has one there).
+  const addSearchDialog = function (items) {
+    const dialog = this.attrs.dialog;
+    if (!dialog) return;
+
+    items.add(
+      'searchDialog',
+      <Button
+        icon="fas fa-search"
+        onclick={() => {
+          search.setScope(dialog);
+
+          // On a phone the conversation covers the list, field and all.
+          const input = document.querySelector('.GroupMessagesSearch input');
+          if (input && input.offsetParent) input.focus();
+          else {
+            search.focusNext = true;
+            m.route.set(app.route('messages'));
+          }
+        }}
+      >
+        {t('this_conversation')}
+      </Button>,
+      60
+    );
+  };
+
   reg.onLoad('flarum-messages', 'forum/components/DialogSection', (DialogSection) => {
-    extend(DialogSection.prototype, 'controlItems', function (items) {
-      const dialog = this.attrs.dialog;
-
-      items.add(
-        'searchDialog',
-        <Button
-          icon="fas fa-search"
-          onclick={() => {
-            search.setScope(dialog);
-
-            // On a phone the conversation covers the list, field and all.
-            const input = document.querySelector('.GroupMessagesSearch input');
-            if (input && input.offsetParent) input.focus();
-            else {
-              search.focusNext = true;
-              m.route.set(app.route('messages'));
-            }
-          }}
-        >
-          {t('this_conversation')}
-        </Button>,
-        60
-      );
-    });
+    if (typeof DialogSection.prototype.controlItems === 'function') extend(DialogSection.prototype, 'controlItems', addSearchDialog);
+  });
+  reg.onLoad('flarum-messages', 'forum/components/MessagesPageHero', (MessagesPageHero) => {
+    if (typeof MessagesPageHero.prototype.controlItems === 'function') extend(MessagesPageHero.prototype, 'controlItems', addSearchDialog);
   });
 }
