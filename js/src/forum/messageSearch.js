@@ -249,7 +249,8 @@ export default function applyMessageSearch() {
     });
   });
 
-  // The conversation's menu, on the page hero (flarum/messages 2.1.0-beta.4+).
+  // The conversation's menu: DialogSection's up to Flarum 2.1.0-beta.3, the
+  // page hero's from beta.4 (DialogSection no longer has one there).
   const addSearchDialog = function (items) {
     const dialog = this.attrs.dialog;
     if (!dialog) return;
@@ -276,7 +277,10 @@ export default function applyMessageSearch() {
     );
   };
 
+  reg.onLoad('flarum-messages', 'forum/components/DialogSection', (DialogSection) => {
+    if (typeof DialogSection.prototype.controlItems === 'function') extend(DialogSection.prototype, 'controlItems', addSearchDialog);
+  });
   reg.onLoad('flarum-messages', 'forum/components/MessagesPageHero', (MessagesPageHero) => {
-    extend(MessagesPageHero.prototype, 'controlItems', addSearchDialog);
+    if (typeof MessagesPageHero.prototype.controlItems === 'function') extend(MessagesPageHero.prototype, 'controlItems', addSearchDialog);
   });
 }
