@@ -17,7 +17,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 6px 3px 4px;
+    padding-block: 3px;
+    padding-inline: 4px 6px;
     border-radius: 999px;
     background: var(--control-bg, rgba(0, 0, 0, 0.06));
     font-size: 13px;
@@ -116,7 +117,7 @@
     }
 
     .GroupManageModal-participant-actions {
-      margin-left: auto;
+      margin-inline-start: auto;
       display: flex;
       gap: 2px;
     }
@@ -241,7 +242,7 @@
   gap: 6px;
   margin-bottom: 4px;
   padding: 3px 8px;
-  border-left: 2px solid var(--control-bg, rgba(0, 0, 0, 0.15));
+  border-inline-start: 2px solid var(--control-bg, rgba(0, 0, 0, 0.15));
   font-size: 13px;
   color: var(--muted-color);
 
@@ -294,7 +295,7 @@
   }
 
   .GroupReplyingTo-cancel {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 
@@ -324,12 +325,12 @@
 .GroupSeenBy {
   display: inline-flex;
   align-items: center;
-  margin-left: auto;
+  margin-inline-start: auto;
 
   .Avatar {
     width: 18px;
     height: 18px;
-    margin-left: -5px;
+    margin-inline-start: -5px;
     border: 1px solid var(--body-bg);
     box-shadow: 0 0 0 1px var(--control-bg, rgba(0, 0, 0, 0.1));
   }
