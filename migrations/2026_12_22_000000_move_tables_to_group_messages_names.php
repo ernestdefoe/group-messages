@@ -55,13 +55,42 @@ $move = function (Builder $schema, string $old, string $new, array $marks, array
     $schema->drop($old);
 };
 
+/*
+ * Group Messages 2.2.1's own definitions (its key and index names included), for moving back when an
+ * update to this version is undone.
+ */
+$as221Reactions = function (Blueprint $table) {
+    $table->bigIncrements('id');
+    $table->unsignedInteger('message_id');
+    $table->unsignedInteger('user_id');
+    $table->string('reaction', 60);
+    $table->dateTime('created_at')->nullable();
+    $table->unique(['message_id', 'user_id', 'reaction'], 'gm_reactions_unique');
+    $table->index('message_id');
+    $table->foreign('message_id')->references('id')->on('dialog_messages')->cascadeOnDelete();
+    $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+};
+$as221Replies = function (Blueprint $table) {
+    $table->unsignedInteger('message_id')->primary();
+    $table->unsignedInteger('reply_to_id');
+    $table->foreign('message_id')->references('id')->on('dialog_messages')->cascadeOnDelete();
+    $table->foreign('reply_to_id')->references('id')->on('dialog_messages')->cascadeOnDelete();
+};
+
 return [
     'up' => function (Builder $schema) use ($move) {
         $move($schema, Tables::OLD_REACTIONS, Tables::REACTIONS, ['message_id', 'reaction'], ['message_id', 'user_id', 'reaction'], [Tables::class, 'reactions']);
         $move($schema, Tables::OLD_REPLIES, Tables::REPLIES, ['message_id', 'reply_to_id'], ['message_id'], fn ($table) => Tables::replies($table));
     },
-    'down' => function (Builder $schema) {
-        // Deliberately nothing: the old names may belong to another extension by now, and removing
-        // Group Messages drops the new tables through their create migrations.
+    // Undoing this update (the Extension Manager can) moves them back for 2.2.1, but only while the old
+    // name is free: once fof/reactions 2.1.2 has made its table there, they stay put (2.2.1 can't run
+    // beside it anyway), and removing Group Messages still drops them through their create migrations.
+    'down' => function (Builder $schema) use ($move, $as221Reactions, $as221Replies) {
+        if (! $schema->hasTable(Tables::OLD_REACTIONS)) {
+            $move($schema, Tables::REACTIONS, Tables::OLD_REACTIONS, ['message_id', 'reaction'], ['message_id', 'user_id', 'reaction'], $as221Reactions);
+        }
+        if (! $schema->hasTable(Tables::OLD_REPLIES)) {
+            $move($schema, Tables::REPLIES, Tables::OLD_REPLIES, ['message_id', 'reply_to_id'], ['message_id'], $as221Replies);
+        }
     },
 ];

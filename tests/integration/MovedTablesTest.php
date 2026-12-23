@@ -125,6 +125,60 @@ class MovedTablesTest extends TestCase
         });
     }
 
+    #[Test]
+    public function undoing_the_update_moves_them_back_for_2_2_1_while_the_old_names_are_free()
+    {
+        $this->outsideTheTestTransaction(function (Builder $schema, ConnectionInterface $db) {
+            $db->table(Tables::REACTIONS)->insert(['id' => 4, 'message_id' => 10, 'user_id' => 1, 'reaction' => '👍']);
+            $db->table(Tables::REPLIES)->insert(['message_id' => 11, 'reply_to_id' => 10]);
+
+            $this->moveMigration()['down']($schema);
+
+            $this->assertFalse($schema->hasTable(Tables::REACTIONS));
+            $this->assertFalse($schema->hasTable(Tables::REPLIES));
+            $this->assertSame([[4, 10, '👍']], $db->table(Tables::OLD_REACTIONS)->get()->map(fn ($r) => [(int) $r->id, (int) $r->message_id, $r->reaction])->all());
+            $this->assertSame(1, $db->table(Tables::OLD_REPLIES)->count());
+
+            // 2.2.1 can carry on with them, and an update moves them forward again.
+            $db->table(Tables::OLD_REACTIONS)->insert(['message_id' => 11, 'user_id' => 1, 'reaction' => '🔥']);
+            $this->moveMigration()['up']($schema);
+            $this->assertSame(2, $db->table(Tables::REACTIONS)->count());
+            $this->assertFalse($schema->hasTable(Tables::OLD_REACTIONS));
+        });
+    }
+
+    #[Test]
+    public function undoing_the_update_once_fof_reactions_has_the_old_name_leaves_both_tables_alone()
+    {
+        $this->outsideTheTestTransaction(function (Builder $schema, ConnectionInterface $db) {
+            $db->table(Tables::REACTIONS)->insert(['message_id' => 10, 'user_id' => 1, 'reaction' => '👍']);
+            $this->asFofReactions212($schema);
+            $db->table(Tables::OLD_REACTIONS)->insert(['dialog_message_id' => 10, 'user_id' => 1, 'reaction_id' => 1]);
+
+            $this->moveMigration()['down']($schema);
+
+            $this->assertSame(1, $db->table(Tables::REACTIONS)->count());
+            $this->assertSame(1, $db->table(Tables::OLD_REACTIONS)->count());
+            $this->assertTrue($schema->hasColumns(Tables::OLD_REACTIONS, ['dialog_message_id', 'reaction_id']));
+            // The replies' old name was free, so they went back.
+            $this->assertTrue($schema->hasTable(Tables::OLD_REPLIES));
+        });
+    }
+
+    #[Test]
+    public function removing_group_messages_without_fof_reactions_drops_every_table_of_ours()
+    {
+        $this->outsideTheTestTransaction(function (Builder $schema) {
+            $this->moveMigration()['down']($schema);
+            $this->migration('2025_01_01_000003_create_dialog_message_replies_table')['down']($schema);
+            $this->migration('2025_01_01_000002_create_dialog_message_reactions_table')['down']($schema);
+
+            foreach ([Tables::REACTIONS, Tables::REPLIES, Tables::OLD_REACTIONS, Tables::OLD_REPLIES] as $table) {
+                $this->assertFalse($schema->hasTable($table), $table);
+            }
+        });
+    }
+
     /** Builds both tables exactly as Group Messages 2.2.1 did (generated key names, its unique index). */
     private function asOn221(Builder $schema): void
     {
