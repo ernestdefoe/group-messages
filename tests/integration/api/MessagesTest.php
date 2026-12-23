@@ -32,6 +32,18 @@ class MessagesTest extends GroupMessagesTestCase
     }
 
     #[Test]
+    public function a_member_can_give_one_message_several_different_emoji()
+    {
+        // Under MySQL's and MariaDB's utf8mb4_unicode_ci every emoji equals every other, so the
+        // second one used to hit the unique key; the column now compares byte for byte.
+        foreach (['👍', '🎉', '❤️'] as $emoji) {
+            $this->assertSame(200, $this->call('POST', '/api/dialog-messages/10/react', 4, ['reaction' => $emoji])[0], $emoji);
+        }
+
+        $this->assertSame(3, $this->database()->table(Tables::REACTIONS)->where(['message_id' => 10, 'user_id' => 4])->count());
+    }
+
+    #[Test]
     public function only_a_participant_may_react()
     {
         $this->assertSame(404, $this->call('POST', '/api/dialog-messages/10/react', null, ['reaction' => '👍'])[0], 'A guest cannot see it');
