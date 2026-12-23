@@ -56,14 +56,20 @@ $move = function (Builder $schema, string $old, string $new, array $marks, array
 };
 
 /*
- * Group Messages 2.2.1's own definitions, for moving back when an update to this version is undone. Its
- * unique index gets a name from the table prefix (2.2.1 named it gm_reactions_unique; its code never uses it).
+ * Group Messages 2.2.1's own definitions, for moving back when an update to this version is undone, with two
+ * differences its code doesn't notice: the unique index gets a name from the table prefix (2.2.1 named it
+ * gm_reactions_unique) and the reaction column compares byte for byte.
  */
 $as221Reactions = function (Blueprint $table, Builder $schema) {
     $table->bigIncrements('id');
     $table->unsignedInteger('message_id');
     $table->unsignedInteger('user_id');
-    $table->string('reaction', 60);
+    $reaction = $table->string('reaction', 60);
+    // Byte for byte, as in 2.3: a member may have several different emoji on one message by now, which
+    // utf8mb4_unicode_ci would count as one (2.2.1 works with it, and its own bug is gone too).
+    if (in_array($schema->getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+        $reaction->collation('utf8mb4_bin');
+    }
     $table->dateTime('created_at')->nullable();
     $table->unique(['message_id', 'user_id', 'reaction'], $schema->getConnection()->getTablePrefix().'gm_reactions_unique');
     $table->index('message_id');
@@ -83,13 +89,15 @@ return [
         $move($schema, Tables::OLD_REPLIES, Tables::REPLIES, ['message_id', 'reply_to_id'], ['message_id'], fn ($table) => Tables::replies($table));
     },
     // Undoing this update (the Extension Manager can) moves them back for 2.2.1, but only while the old
-    // name is free: once fof/reactions 2.1.2 has made its table there, they stay put (2.2.1 can't run
+    // name is ours or free: once fof/reactions 2.1.2 has made its table there, they stay put (2.2.1 can't run
     // beside it anyway), and removing Group Messages still drops them through their create migrations.
     'down' => function (Builder $schema) use ($move, $as221Reactions, $as221Replies) {
-        if (! $schema->hasTable(Tables::OLD_REACTIONS)) {
+        // A table already under the old name is skipped only when it isn't ours; when it is (an undo that
+        // broke off), the move carries on.
+        if (! $schema->hasTable(Tables::OLD_REACTIONS) || $schema->hasColumns(Tables::OLD_REACTIONS, ['message_id', 'reaction'])) {
             $move($schema, Tables::REACTIONS, Tables::OLD_REACTIONS, ['message_id', 'reaction'], ['message_id', 'user_id', 'reaction'], $as221Reactions);
         }
-        if (! $schema->hasTable(Tables::OLD_REPLIES)) {
+        if (! $schema->hasTable(Tables::OLD_REPLIES) || $schema->hasColumns(Tables::OLD_REPLIES, ['message_id', 'reply_to_id'])) {
             $move($schema, Tables::REPLIES, Tables::OLD_REPLIES, ['message_id', 'reply_to_id'], ['message_id'], $as221Replies);
         }
     },

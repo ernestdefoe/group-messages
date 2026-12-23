@@ -179,11 +179,57 @@ class MovedTablesTest extends TestCase
         });
     }
 
-    /** Builds both tables exactly as Group Messages 2.2.1 did (generated key names, its unique index). */
-    private function asOn221(Builder $schema): void
+    #[Test]
+    public function one_member_with_several_emoji_on_one_message_survives_undo_forward_and_removal()
     {
-        $schema->dropIfExists(Tables::REPLIES);
-        $schema->dropIfExists(Tables::REACTIONS);
+        $this->outsideTheTestTransaction(function (Builder $schema, ConnectionInterface $db) {
+            // What 2.3 newly allows on MySQL and MariaDB: three different emoji from one member on one message.
+            foreach (['👍', '🎉', '❤️'] as $emoji) {
+                $db->table(Tables::REACTIONS)->insert(['message_id' => 10, 'user_id' => 1, 'reaction' => $emoji]);
+            }
+
+            $this->moveMigration()['down']($schema);
+            $this->assertSame(3, $db->table(Tables::OLD_REACTIONS)->count(), 'undo keeps all three');
+
+            $this->moveMigration()['up']($schema);
+            $this->assertSame(3, $db->table(Tables::REACTIONS)->count(), 'forward again keeps all three');
+
+            $this->moveMigration()['down']($schema);
+            $this->migration('2025_01_01_000003_create_dialog_message_replies_table')['down']($schema);
+            $this->migration('2025_01_01_000002_create_dialog_message_reactions_table')['down']($schema);
+            foreach ([Tables::REACTIONS, Tables::REPLIES, Tables::OLD_REACTIONS, Tables::OLD_REPLIES] as $table) {
+                $this->assertFalse($schema->hasTable($table), $table);
+            }
+        });
+    }
+
+    #[Test]
+    public function an_undo_that_broke_off_carries_on_when_run_again()
+    {
+        $this->outsideTheTestTransaction(function (Builder $schema, ConnectionInterface $db) {
+            $db->table(Tables::REACTIONS)->insert([
+                ['id' => 1, 'message_id' => 10, 'user_id' => 1, 'reaction' => '👍'],
+                ['id' => 2, 'message_id' => 11, 'user_id' => 1, 'reaction' => '🔥'],
+            ]);
+
+            // As if the last undo stopped after making the old table and copying one row.
+            $this->asOn221($schema, keepNew: true);
+            $db->table(Tables::OLD_REACTIONS)->insert(['id' => 1, 'message_id' => 10, 'user_id' => 1, 'reaction' => '👍']);
+
+            $this->moveMigration()['down']($schema);
+
+            $this->assertFalse($schema->hasTable(Tables::REACTIONS));
+            $this->assertSame([1, 2], $db->table(Tables::OLD_REACTIONS)->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all());
+        });
+    }
+
+    /** Builds both tables exactly as Group Messages 2.2.1 did (generated key names, its unique index). */
+    private function asOn221(Builder $schema, bool $keepNew = false): void
+    {
+        if (! $keepNew) {
+            $schema->dropIfExists(Tables::REPLIES);
+            $schema->dropIfExists(Tables::REACTIONS);
+        }
 
         $schema->create(Tables::OLD_REACTIONS, function (Blueprint $table) {
             $table->bigIncrements('id');
