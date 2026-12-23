@@ -56,16 +56,16 @@ $move = function (Builder $schema, string $old, string $new, array $marks, array
 };
 
 /*
- * Group Messages 2.2.1's own definitions (its key and index names included), for moving back when an
- * update to this version is undone.
+ * Group Messages 2.2.1's own definitions, for moving back when an update to this version is undone. Its
+ * unique index gets a name from the table prefix (2.2.1 named it gm_reactions_unique; its code never uses it).
  */
-$as221Reactions = function (Blueprint $table) {
+$as221Reactions = function (Blueprint $table, Builder $schema) {
     $table->bigIncrements('id');
     $table->unsignedInteger('message_id');
     $table->unsignedInteger('user_id');
     $table->string('reaction', 60);
     $table->dateTime('created_at')->nullable();
-    $table->unique(['message_id', 'user_id', 'reaction'], 'gm_reactions_unique');
+    $table->unique(['message_id', 'user_id', 'reaction'], $schema->getConnection()->getTablePrefix().'gm_reactions_unique');
     $table->index('message_id');
     $table->foreign('message_id')->references('id')->on('dialog_messages')->cascadeOnDelete();
     $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
