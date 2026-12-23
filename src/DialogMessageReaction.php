@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DialogMessageReaction extends AbstractModel
 {
-    protected $table = 'dialog_message_reactions';
+    protected $table = Database\Tables::REACTIONS;
 
     public $timestamps = false;
 

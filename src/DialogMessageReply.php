@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DialogMessageReply extends AbstractModel
 {
-    protected $table = 'dialog_message_replies';
+    protected $table = Database\Tables::REPLIES;
 
     protected $primaryKey = 'message_id';
 

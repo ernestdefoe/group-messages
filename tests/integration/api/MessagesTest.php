@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\GroupMessages\Tests\integration\api;
 
+use ErnestDefoe\GroupMessages\Database\Tables;
 use ErnestDefoe\GroupMessages\Tests\integration\GroupMessagesTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -35,7 +36,7 @@ class MessagesTest extends GroupMessagesTestCase
     {
         $this->assertSame(404, $this->call('POST', '/api/dialog-messages/10/react', null, ['reaction' => '👍'])[0], 'A guest cannot see it');
         $this->assertSame(404, $this->call('POST', '/api/dialog-messages/10/react', 5, ['reaction' => '👍'])[0]);
-        $this->assertSame(0, $this->database()->table('dialog_message_reactions')->count());
+        $this->assertSame(0, $this->database()->table(Tables::REACTIONS)->count());
     }
 
     #[Test]
@@ -75,8 +76,8 @@ class MessagesTest extends GroupMessagesTestCase
         $this->app();
         foreach (range(11, 19) as $id) {
             $this->database()->table('dialog_messages')->insert(['id' => $id, 'dialog_id' => 1, 'number' => $id - 9, 'user_id' => 3, 'content' => '<t><p>Message '.$id.'</p></t>', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
-            $this->database()->table('dialog_message_reactions')->insert(['message_id' => $id, 'user_id' => 4, 'reaction' => '🔥', 'created_at' => date('Y-m-d H:i:s')]);
-            $this->database()->table('dialog_message_replies')->insert(['message_id' => $id, 'reply_to_id' => 10]);
+            $this->database()->table(Tables::REACTIONS)->insert(['message_id' => $id, 'user_id' => 4, 'reaction' => '🔥', 'created_at' => date('Y-m-d H:i:s')]);
+            $this->database()->table(Tables::REPLIES)->insert(['message_id' => $id, 'reply_to_id' => 10]);
         }
 
         // flarum/testing fails the request when the same query repeats.
